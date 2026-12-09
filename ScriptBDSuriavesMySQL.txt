@@ -1,0 +1,207 @@
+-- =============================================================================
+-- ESQUEMA DE BASE DE DATOS: SISTEMA POS & GESTIÓN
+-- Motor: MySQL 8.0+ / MariaDB 10.5+
+-- =============================================================================
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- Opcional: Crear base de datos
+-- CREATE DATABASE IF NOT EXISTS pos_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE pos_db;
+
+START TRANSACTION;
+
+-- -----------------------------------------------------------------------------
+-- 1. MÓDULO DE USUARIOS Y SEGURIDAD (RF-01, RF-02, RF-03)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE roles (
+    id_rol INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(255)
+) ENGINE=InnoDB;
+
+CREATE TABLE usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    id_rol INT NOT NULL,
+    nombre_completo VARCHAR(100) NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    estado BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_usuarios_roles FOREIGN KEY (id_rol) 
+        REFERENCES roles(id_rol) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -----------------------------------------------------------------------------
+-- 2. MÓDULO DE PRODUCTOS E INVENTARIO (RF-04 a RF-10, RF-26)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE categorias (
+    id_categoria INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion VARCHAR(255)
+) ENGINE=InnoDB;
+
+CREATE TABLE productos (
+    id_producto INT AUTO_INCREMENT PRIMARY KEY,
+    id_categoria INT NOT NULL,
+    codigo_barras VARCHAR(50) UNIQUE,
+    nombre VARCHAR(150) NOT NULL,
+    descripcion TEXT,
+    precio_venta DECIMAL(12, 2) NOT NULL CHECK (precio_venta >= 0),
+    costo DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (costo >= 0),
+    stock_actual DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    stock_minimo DECIMAL(10, 2) NOT NULL DEFAULT 5.00 CHECK (stock_minimo >= 0),
+    permite_venta_sin_stock BOOLEAN NOT NULL DEFAULT FALSE,
+    estado BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_productos_categorias FOREIGN KEY (id_categoria) 
+        REFERENCES categorias(id_categoria) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -----------------------------------------------------------------------------
+-- 3. MÓDULO DE CAJA (RF-11, RF-12, RF-20, RF-21, RF-27)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE sesiones_caja (
+    id_sesion INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    monto_apertura DECIMAL(12, 2) NOT NULL CHECK (monto_apertura >= 0),
+    monto_cierre_esperado DECIMAL(12, 2),
+    monto_cierre_real DECIMAL(12, 2),
+    diferencia DECIMAL(12, 2),
+    estado VARCHAR(20) NOT NULL DEFAULT 'ABIERTA' CHECK (estado IN ('ABIERTA', 'CERRADA')),
+    fecha_apertura DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_cierre DATETIME NULL,
+    observaciones TEXT,
+    CONSTRAINT fk_sesiones_caja_usuarios FOREIGN KEY (id_usuario) 
+        REFERENCES usuarios(id_usuario) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE movimientos_caja (
+    id_mov_caja INT AUTO_INCREMENT PRIMARY KEY,
+    id_sesion INT NOT NULL,
+    tipo VARCHAR(20) NOT NULL CHECK (tipo IN ('INGRESO', 'EGRESO')),
+    monto DECIMAL(12, 2) NOT NULL CHECK (monto > 0),
+    concepto VARCHAR(255) NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_movimientos_caja_sesion FOREIGN KEY (id_sesion) 
+        REFERENCES sesiones_caja(id_sesion) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -----------------------------------------------------------------------------
+-- 4. MÓDULO DE FACTURACIÓN Y VENTAS (RF-13 a RF-19)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE medios_pago (
+    id_medio_pago INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE ventas (
+    id_venta BIGINT AUTO_INCREMENT PRIMARY KEY,
+    numero_factura VARCHAR(50) NOT NULL UNIQUE,
+    id_sesion_caja INT NOT NULL,
+    id_usuario INT NOT NULL,
+    subtotal DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (subtotal >= 0),
+    descuento DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (descuento >= 0),
+    impuesto DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (impuesto >= 0),
+    total DECIMAL(12, 2) NOT NULL DEFAULT 0.00 CHECK (total >= 0),
+    estado VARCHAR(20) NOT NULL DEFAULT 'COMPLETADA' CHECK (estado IN ('COMPLETADA', 'ANULADA')),
+    motivo_anulacion TEXT,
+    fecha_venta DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ventas_sesion FOREIGN KEY (id_sesion_caja) 
+        REFERENCES sesiones_caja(id_sesion) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_ventas_usuario FOREIGN KEY (id_usuario) 
+        REFERENCES usuarios(id_usuario) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE detalle_ventas (
+    id_detalle BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_venta BIGINT NOT NULL,
+    id_producto INT NOT NULL,
+    cantidad DECIMAL(10, 2) NOT NULL CHECK (cantidad > 0),
+    precio_unitario DECIMAL(12, 2) NOT NULL CHECK (precio_unitario >= 0),
+    subtotal_linea DECIMAL(12, 2) NOT NULL CHECK (subtotal_linea >= 0),
+    CONSTRAINT fk_detalle_ventas_venta FOREIGN KEY (id_venta) 
+        REFERENCES ventas(id_venta) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_detalle_ventas_producto FOREIGN KEY (id_producto) 
+        REFERENCES productos(id_producto) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE pagos_venta (
+    id_pago BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_venta BIGINT NOT NULL,
+    id_medio_pago INT NOT NULL,
+    monto DECIMAL(12, 2) NOT NULL CHECK (monto > 0),
+    monto_recibido DECIMAL(12, 2) CHECK (monto_recibido >= 0),
+    cambio DECIMAL(12, 2) DEFAULT 0.00 CHECK (cambio >= 0),
+    referencia_comprobante VARCHAR(100),
+    CONSTRAINT fk_pagos_venta FOREIGN KEY (id_venta) 
+        REFERENCES ventas(id_venta) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_pagos_medio FOREIGN KEY (id_medio_pago) 
+        REFERENCES medios_pago(id_medio_pago) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -----------------------------------------------------------------------------
+-- 5. KARDEX / AUDITORÍA DE INVENTARIO (RF-07, RF-08, RF-09, RF-26)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE movimientos_inventario (
+    id_movimiento BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id_producto INT NOT NULL,
+    id_usuario INT NOT NULL,
+    id_venta BIGINT NULL,
+    tipo_movimiento VARCHAR(20) NOT NULL CHECK (
+        tipo_movimiento IN ('ENTRADA', 'SALIDA', 'AJUSTE', 'VENTA', 'ANULACION')
+    ),
+    cantidad DECIMAL(10, 2) NOT NULL,
+    stock_anterior DECIMAL(10, 2) NOT NULL,
+    stock_posterior DECIMAL(10, 2) NOT NULL,
+    motivo VARCHAR(255),
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_mov_inv_producto FOREIGN KEY (id_producto) 
+        REFERENCES productos(id_producto) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mov_inv_usuario FOREIGN KEY (id_usuario) 
+        REFERENCES usuarios(id_usuario) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mov_inv_venta FOREIGN KEY (id_venta) 
+        REFERENCES ventas(id_venta) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- -----------------------------------------------------------------------------
+-- 6. ÍNDICES DE RENDIMIENTO
+-- -----------------------------------------------------------------------------
+
+-- Reportes temporales
+CREATE INDEX idx_ventas_fecha_estado ON ventas (fecha_venta, estado);
+
+-- Reporte de productos más vendidos
+CREATE INDEX idx_detalle_ventas_producto ON detalle_ventas (id_producto);
+CREATE INDEX idx_detalle_ventas_venta ON detalle_ventas (id_venta);
+
+-- Auditoría y control de stock (se añade 'estado' al índice en lugar de cláusula WHERE)
+CREATE INDEX idx_productos_stock_alerta ON productos (estado, stock_actual, stock_minimo);
+CREATE INDEX idx_mov_inv_producto_fecha ON movimientos_inventario (id_producto, fecha DESC);
+
+-- Arqueos y cierres de caja
+CREATE INDEX idx_sesiones_caja_usuario_estado ON sesiones_caja (id_usuario, estado);
+CREATE INDEX idx_pagos_venta_medio ON pagos_venta (id_medio_pago);
+
+-- -----------------------------------------------------------------------------
+-- 7. DATOS SEMILLA BÁSICOS
+-- -----------------------------------------------------------------------------
+
+INSERT INTO roles (nombre, descripcion) VALUES
+('Administrador', 'Acceso total a configuración, inventario, reportes y ventas'),
+('Cajero', 'Acceso a facturación, control de caja y consulta de productos');
+
+INSERT INTO medios_pago (nombre) VALUES
+('Efectivo'),
+('Nequi'),
+('Daviplata');
+
+COMMIT;
+SET FOREIGN_KEY_CHECKS = 1;

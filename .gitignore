@@ -1,0 +1,14 @@
+# Variables de entorno y datos sensibles
+.env
+.env.*
+!.env.example
+
+# Dependencias de Node.js
+node_modules/
+
+# Archivos de registro
+*.log
+
+# Archivos temporales
+.DS_Store
+Thumbs.db

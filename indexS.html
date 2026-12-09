@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SURIAVES - Sistema de Gestión y POS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- Enlace a los estilos externos -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- NAVEGACIÓN LATERAL (SIDEBAR) MEJORADO -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-header">
+        <img src="imgSuriaves.jfif" alt="Suriaves Logo" class="brand-logo-img">
+        <div class="brand-slogan">¡Sabor que nos une!</div>
+      </div>
+      
+      <ul class="nav-menu">
+        <li class="nav-item active" onclick="showSection('inicio', this)">
+          <i class="fa-solid fa-house"></i> Inicio
+        </li>
+        <li class="nav-item" onclick="showSection('usuarios', this)">
+          <i class="fa-solid fa-users"></i> Usuarios
+        </li>
+        <li class="nav-item" onclick="showSection('inventario', this)">
+          <i class="fa-solid fa-box"></i> Inventario
+        </li>
+        <li class="nav-item" onclick="showSection('caja', this)">
+          <i class="fa-solid fa-sack-dollar"></i> Caja
+        </li>
+        <li class="nav-item" onclick="showSection('facturacion', this)">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Facturación
+        </li>
+        <li class="nav-item" onclick="showSection('reportes', this)">
+          <i class="fa-solid fa-chart-column"></i> Reportes
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="main-container">
+    
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="topbar-status">
+        <i class="fa-solid fa-store"></i> Restaurante Abierto
+        <span class="status-badge"><i class="fa-solid fa-lock-open"></i> Caja Abierta</span>
+      </div>
+      <div class="user-profile">
+        <div class="user-avatar">A</div>
+        <span>Administrador</span>
+        <i class="fa-solid fa-chevron-down" style="font-size: 12px;"></i>
+      </div>
+    </header>
+
+    <!-- ÁREA DE CONTENIDO VARIABLE -->
+    <main class="content">
+
+      <!-- ================= 1. INICIO ================= -->
+      <section id="sec-inicio" class="view-section active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-house"></i> Panel de Inicio</h1>
+            <p class="page-subtitle">Resumen operativo general del restaurante SURIAVES.</p>
+          </div>
+        </div>
+
+        <div class="grid-cards">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#e3f2fd; color:#1e88e5;"><i class="fa-solid fa-sack-dollar"></i></div>
+            <div class="stat-info">
+              <h3>$1.250.000</h3>
+              <p>Ventas del Día</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#e8f5e9; color:#43a047;"><i class="fa-solid fa-receipt"></i></div>
+            <div class="stat-info">
+              <h3>35</h3>
+              <p>Pedidos Realizados</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fff3e0; color:#fb8c00;"><i class="fa-solid fa-vault"></i></div>
+            <div class="stat-info">
+              <h3>$1.650.000</h3>
+              <p>Saldo Actual en Caja</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#ffebee; color:#e53935;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="stat-info">
+              <h3>2</h3>
+              <p>Alertas de Stock Mínimo</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-bolt"></i> Accesos Rápidos</div>
+          <div style="display: flex; gap: 15px;">
+            <button class="btn btn-primary" onclick="triggerNav('facturacion')"><i class="fa-solid fa-plus"></i> Nueva Venta</button>
+            <button class="btn btn-secondary" onclick="triggerNav('caja')"><i class="fa-solid fa-calculator"></i> Arqueo de Caja</button>
+            <button class="btn btn-secondary" onclick="triggerNav('inventario')"><i class="fa-solid fa-boxes-stacked"></i> Ver Inventario</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. USUARIOS ================= -->
+      <section id="sec-usuarios" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-users"></i> Gestión de Usuarios</h1>
+            <p class="page-subtitle">Administra los usuarios del sistema y asigna sus permisos.</p>
+          </div>
+          <button class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Nuevo usuario</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-list"></i> Usuarios Registrados</div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Administrador</strong><br><small style="color:var(--text-muted);">admin@suriaves.com</small></td>
+                    <td><span class="badge badge-info">Administrador</span></td>
+                    <td><span class="badge badge-success">Activo</span></td>
+                    <td><button class="btn btn-secondary" style="padding: 4px 8px;"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>María López</strong><br><small style="color:var(--text-muted);">maria@suriaves.com</small></td>
+                    <td><span class="badge badge-warning">Cajero</span></td>
+                    <td><span class="badge badge-success">Activo</span></td>
+                    <td><button class="btn btn-secondary" style="padding: 4px 8px;"><i class="fa-solid fa-pen"></i></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-user-gear"></i> Registrar / Editar Usuario</div>
+            <div class="form-group">
+              <label class="form-label">Nombre completo *</label>
+              <input type="text" class="form-control" placeholder="Ej: Juan Pérez">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Usuario o correo *</label>
+              <input type="email" class="form-control" placeholder="Ej: juan@suriaves.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rol *</label>
+              <select class="form-control">
+                <option>Seleccione un rol</option>
+                <option>Administrador</option>
+                <option>Cajero</option>
+                <option>Cocinero</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk"></i> Guardar Usuario</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. INVENTARIO ================= -->
+      <section id="sec-inventario" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-box"></i> Menú y Gestión de Productos</h1>
+            <p class="page-subtitle">Gestiona los platos y el stock del restaurante SURIAVES.</p>
+          </div>
+          <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nuevo Producto</button>
+        </div>
+
+        <div class="card">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nombre del producto</th>
+                  <th>Categoría</th>
+                  <th>Precio Unitario</th>
+                  <th>Existencia</th>
+                  <th>Stock Mínimo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>SA-101</td>
+                  <td><strong>Pollo Asado (Entero)</strong></td>
+                  <td>Principales</td>
+                  <td>$35.000</td>
+                  <td>15</td>
+                  <td>10</td>
+                  <td><span class="badge badge-success">OK</span></td>
+                </tr>
+                <tr>
+                  <td>SB-102</td>
+                  <td><strong>Pollo Broaster (4 pzas)</strong></td>
+                  <td>Fritos</td>
+                  <td>$28.000</td>
+                  <td>4</td>
+                  <td>5</td>
+                  <td><span class="badge badge-danger">Bajo Stock</span></td>
+                </tr>
+                <tr>
+                  <td>ACP-105</td>
+                  <td><strong>Arroz con Pollo</strong></td>
+                  <td>Platos a la Carta</td>
+                  <td>$18.000</td>
+                  <td>12</td>
+                  <td>5</td>
+                  <td><span class="badge badge-success">OK</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. CAJA ================= -->
+      <section id="sec-caja" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-sack-dollar"></i> Apertura y Cierre de Caja</h1>
+            <p class="page-subtitle">Gestiona el flujo de dinero, el arqueo diario y la diferencia de efectivo.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-calculator"></i> Resumen del Día</div>
+              <div class="summary-row"><span>Saldo Inicial (Base):</span> <strong>$200.000</strong></div>
+              <div class="summary-row"><span>Ventas Efectivo:</span> <strong>$750.000</strong></div>
+              <div class="summary-row"><span>Ventas Nequi:</span> <strong>$300.000</strong></div>
+              <div class="summary-row"><span>Ventas Daviplata:</span> <strong>$200.000</strong></div>
+              <div class="summary-row"><span>Salidas / Egresos:</span> <strong style="color:var(--red-danger);">-$50.000</strong></div>
+              <div class="summary-row total">
+                <span>Esperado en Caja (Efectivo):</span>
+                <span style="color:var(--bg-brown);">$900.000</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-lock"></i> Arqueo Físico</div>
+              <div class="form-group">
+                <label class="form-label">Conteo Físico en Efectivo ($) *</label>
+                <input type="number" class="form-control" placeholder="Ej: 900000">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Observaciones de Cierre</label>
+                <textarea class="form-control" placeholder="Motivo de alguna diferencia si la hay..."></textarea>
+              </div>
+              <button class="btn btn-primary btn-block" style="margin-bottom: 10px;">
+                <i class="fa-solid fa-print"></i> Imprimir Cierre (Térmica)
+              </button>
+              <button class="btn btn-secondary btn-block">
+                <i class="fa-solid fa-box-archive"></i> Confirmar Cierre y Arqueo
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. FACTURACIÓN (POS) ================= -->
+      <section id="sec-facturacion" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Punto de Venta</h1>
+            <p class="page-subtitle">Registro inmediato de pedidos para el cliente.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-cart-shopping"></i> Carrito de Venta</div>
+            <div class="form-group">
+              <input type="text" class="form-control" placeholder="🔍 Buscar plato o producto...">
+            </div>
+            <div class="product-list">
+              <div class="product-item">
+                <div>
+                  <strong>Pollo Asado (Entero)</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">$35.000 c/u</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div class="qty-controls">
+                    <button class="qty-btn">-</button>
+                    <input type="text" class="qty-input" value="1" readonly>
+                    <button class="qty-btn">+</button>
+                  </div>
+                  <strong>$35.000</strong>
+                </div>
+              </div>
+              <div class="product-item">
+                <div>
+                  <strong>Arroz con Pollo</strong>
+                  <div style="font-size: 11px; color: var(--text-muted);">$18.000 c/u</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <div class="qty-controls">
+                    <button class="qty-btn">-</button>
+                    <input type="text" class="qty-input" value="2" readonly>
+                    <button class="qty-btn">+</button>
+                  </div>
+                  <strong>$36.000</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-receipt"></i> Pago</div>
+            <div class="summary-row"><span>Subtotal:</span> <strong>$71.000</strong></div>
+            <div class="summary-row"><span>Impuestos (INC 8%):</span> <strong>$5.680</strong></div>
+            <div class="summary-row total">
+              <span>Total a Pagar:</span>
+              <span style="color: var(--bg-brown);">$76.680</span>
+            </div>
+            <br>
+            <div class="form-label">Medio de Pago:</div>
+            <div class="payment-methods">
+              <label class="payment-option">
+                <input type="radio" name="pay" checked>
+                <i class="fa-solid fa-money-bill-wave" style="color: var(--green-success);"></i> Efectivo
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="pay">
+                <i class="fa-solid fa-mobile-screen-button" style="color: #6a1b9a;"></i> Nequi
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="pay">
+                <i class="fa-solid fa-wallet" style="color: #e53935;"></i> Daviplata
+              </label>
+            </div>
+            <button class="btn btn-primary btn-block"><i class="fa-solid fa-check"></i> Finalizar e Imprimir Ticket</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6. REPORTES Y HISTORIAL ================= -->
+      <section id="sec-reportes" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-chart-column"></i> Historial y Reportes de Ventas</h1>
+            <p class="page-subtitle">Consulta de ventas realizadas y anulación de comprobantes.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Registro de Ventas Recientes</div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Venta</th>
+                  <th>Fecha/Hora</th>
+                  <th>Cajero</th>
+                  <th>Método Pago</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#VEN-1001</td>
+                  <td>15 May 2024, 08:32 AM</td>
+                  <td>Admin Pérez</td>
+                  <td>Efectivo</td>
+                  <td>$41.650</td>
+                  <td><span class="badge badge-success">Finalizada</span></td>
+                  <td>
+                    <button class="btn btn-secondary" style="padding: 4px 8px;" title="Ver/Imprimir"><i class="fa-solid fa-print"></i></button>
+                    <button class="btn btn-danger" style="padding: 4px 8px;" title="Anular"><i class="fa-solid fa-ban"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#VEN-1002</td>
+                  <td>15 May 2024, 09:15 AM</td>
+                  <td>Admin Pérez</td>
+                  <td>Nequi</td>
+                  <td>$76.680</td>
+                  <td><span class="badge badge-success">Finalizada</span></td>
+                  <td>
+                    <button class="btn btn-secondary" style="padding: 4px 8px;"><i class="fa-solid fa-print"></i></button>
+                    <button class="btn btn-danger" style="padding: 4px 8px;"><i class="fa-solid fa-ban"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Enlace al script externo -->
+  <script src="script.js"></script>
+</body>
+</html>
